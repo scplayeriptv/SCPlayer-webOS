@@ -23,4 +23,4 @@ The app does not target children and collects no personal data.
 Remove a playlist from Settings > Remove this playlist. Uninstalling the app deletes all stored data.
 
 ## Contact
-[YOUR EMAIL HERE]
+SC.downloder@gmail.com
