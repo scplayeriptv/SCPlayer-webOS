@@ -1,0 +1,96 @@
+/* تنقّل بالريموت: أسهم (اتجاهي حسب المكان على الشاشة) + OK + رجوع */
+var Nav = {
+  KEY: { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, ENTER: 13, BACK: 461, ESC: 27, BACKSPACE: 8,
+         PLAY: 415, PAUSE: 19, STOP: 413, FF: 417, REW: 412, CHUP: 427, CHDOWN: 428 },
+  onBack: null,       // بيتحدّد من الشاشة الحالية
+  onExtraKey: null,   // مفاتيح خاصة بالشاشة (مشغّل..)
+  root: function () {
+    var m = document.getElementById('modal');
+    return m && !m.classList.contains('hidden') ? m : document.getElementById('app');
+  },
+  items: function () {
+    var all = Nav.root().querySelectorAll('.focusable');
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && !all[i].disabled) out.push(all[i]);
+    }
+    return out;
+  },
+  focus: function (el) {
+    if (!el) return;
+    el.focus();
+    Nav.ensureVisible(el);
+  },
+  focusFirst: function (sel) {
+    var root = Nav.root();
+    var el = (sel && root.querySelector(sel)) || root.querySelector('.focusable[data-first]') || Nav.items()[0];
+    Nav.focus(el);
+  },
+  ensureVisible: function (el) {
+    var p = el.parentNode;
+    while (p && p !== document.body) {
+      if (p.classList && p.classList.contains('scroller')) {
+        var pr = p.getBoundingClientRect(), er = el.getBoundingClientRect();
+        var pad = 30;
+        if (er.top < pr.top + pad) p.scrollTop -= (pr.top + pad - er.top);
+        else if (er.bottom > pr.bottom - pad) p.scrollTop += (er.bottom - pr.bottom + pad);
+        break;
+      }
+      p = p.parentNode;
+    }
+  },
+  move: function (dir) {
+    var cur = document.activeElement;
+    var items = Nav.items();
+    if (!cur || !cur.classList || !cur.classList.contains('focusable') || items.indexOf(cur) < 0) { Nav.focusFirst(); return; }
+    var r = cur.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    var best = null, bs = 1e12;
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i]; if (el === cur) continue;
+      var q = el.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+      var dx = cx - ox, dy = cy - oy, horiz = dir === 'left' || dir === 'right';
+      var ok = dir === 'left' ? q.right <= r.left + r.width * 0.5 + 1 && dx < 0
+        : dir === 'right' ? q.left >= r.right - r.width * 0.5 - 1 && dx > 0
+        : dir === 'up' ? q.bottom <= r.top + r.height * 0.5 + 1 && dy < 0
+        : q.top >= r.bottom - r.height * 0.5 - 1 && dy > 0;
+      if (!ok) continue;
+      var prim = horiz ? Math.abs(dx) : Math.abs(dy), sec = horiz ? Math.abs(dy) : Math.abs(dx);
+      var sc = prim + sec * 3;
+      if (sc < bs) { bs = sc; best = el; }
+    }
+    if (best) Nav.focus(best);
+  },
+  init: function () {
+    document.addEventListener('keydown', function (e) {
+      var k = e.keyCode, a = document.activeElement, typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
+      if (Nav.onExtraKey && Nav.onExtraKey(e) === true) { e.preventDefault(); return; }
+      if (typing) {
+        if (k === Nav.KEY.UP || k === Nav.KEY.DOWN) { e.preventDefault(); a.blur(); Nav.move(k === Nav.KEY.UP ? 'up' : 'down'); }
+        else if (k === Nav.KEY.ENTER) { e.preventDefault(); a.blur(); }
+        else if (k === Nav.KEY.BACK || k === Nav.KEY.ESC) { e.preventDefault(); a.blur(); }
+        return;
+      }
+      if (k === Nav.KEY.LEFT) { e.preventDefault(); Nav.move('left'); }
+      else if (k === Nav.KEY.RIGHT) { e.preventDefault(); Nav.move('right'); }
+      else if (k === Nav.KEY.UP) { e.preventDefault(); Nav.move('up'); }
+      else if (k === Nav.KEY.DOWN) { e.preventDefault(); Nav.move('down'); }
+      else if (k === Nav.KEY.ENTER) {
+        if (a && a.classList && a.classList.contains('focusable')) {
+          e.preventDefault();
+          if (a.tagName === 'INPUT') a.focus(); else a.click();
+        }
+      } else if (k === Nav.KEY.BACK || k === Nav.KEY.ESC || k === Nav.KEY.BACKSPACE) {
+        e.preventDefault();
+        if (Nav.onBack) Nav.onBack();
+      }
+    });
+    // المؤشر (Magic Remote): الفوكس يتبع الماوس
+    document.addEventListener('mouseover', function (e) {
+      var el = e.target; while (el && el !== document.body) {
+        if (el.classList && el.classList.contains('focusable')) { if (el !== document.activeElement && el.tagName !== 'INPUT') el.focus(); return; }
+        el = el.parentNode;
+      }
+    });
+  }
+};

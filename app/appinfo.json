@@ -1,0 +1,13 @@
+{
+  "id": "com.scplayer.tv",
+  "version": "1.0.0",
+  "vendor": "SC Player",
+  "type": "web",
+  "main": "index.html",
+  "title": "SC Player",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "uiRevision": 2,
+  "disableBackHistoryAPI": true
+}

@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SC Player - UX Scenario</title>
+<style>body{font-family:Arial,sans-serif;margin:0;color:#111}.pg{padding:40px 56px;page-break-after:always}h1{font-size:30px;margin:0 0 6px}h2{font-size:20px;border-bottom:2px solid #e11d2e;padding-bottom:4px}p,li{font-size:14px;line-height:1.5}img{width:100%;border:1px solid #ccc;border-radius:6px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#f1f1f1}.cap{font-size:12px;color:#555;margin:4px 0 14px}</style></head><body>
+<div class="pg"><h1>SC Player — UX Scenario</h1><p>Version 1.0 · webOS TV · 1920x1080</p>
+<h2>1. Overview</h2><p>SC Player is a media player for the user's own playlists (Xtream login or M3U link). It provides no content. The user adds a playlist, then browses Live TV, Movies and Series and plays them in a full-screen player.</p>
+<h2>2. Remote control map</h2>
+<table><tr><th>Key</th><th>Action</th></tr>
+<tr><td>Arrows</td><td>Move focus between items (any screen)</td></tr>
+<tr><td>OK</td><td>Select; in player: show controls / press focused control</td></tr>
+<tr><td>Back</td><td>Go back one screen; on Home: return to LG Home</td></tr>
+<tr><td>Up/Down or CH+/CH- (Live)</td><td>Next / previous channel</td></tr>
+<tr><td>Left/Right (Movies, Episodes)</td><td>Seek -10 / +10 seconds</td></tr>
+<tr><td>Play / Pause / FF / REW</td><td>Media keys (also available on screen)</td></tr>
+<tr><td>Magic Remote pointer</td><td>Hover = focus, click = select, wheel = scroll lists</td></tr></table>
+<h2>3. Flow</h2><ol><li>First launch: splash (1 s) → Add playlist.</li><li>Enter name + Xtream server/username/password, or an M3U link. Connection is tested before saving.</li><li>Home: Live TV, Movies, Series, Change playlist, Reload, Settings, Exit, PRO.</li><li>Browse: categories on the side, search box, poster/channel grid.</li><li>Series: choose season, then episode.</li><li>Player: video with on-screen controls (auto-hide after 5 s).</li><li>Errors: if a stream fails, a message with Retry / Back is shown.</li></ol></div>
+<div class="pg"><h2>4. Screens</h2><img src="screenshots/1-add-playlist.png"><p class="cap">Add playlist</p><img src="screenshots/2-home.png"><p class="cap">Home</p></div>
+<div class="pg"><img src="screenshots/3-live.png"><p class="cap">Live TV with categories and search</p><img src="screenshots/5-movies.png"><p class="cap">Movies</p></div>
+<div class="pg"><img src="screenshots/6-series.png"><p class="cap">Series: seasons and episodes</p><img src="screenshots/4-player-controls.png"><p class="cap">Player with on-screen controls</p></div>
+<div class="pg"><img src="screenshots/7-pro.png"><p class="cap">Optional Pro activation screen</p>
+<h2>5. Data & network</h2><p>Playlist data is stored on the TV only. The app contacts only the user's own playlist server, plus a public GitHub text file for optional Pro activation. No ads, no analytics.</p></div>
+</body></html>

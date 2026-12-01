@@ -1,0 +1,38 @@
+# SC Player — نسخة LG webOS (المرحلة 1)
+
+## إيه ده
+تطبيق ويب لشاشات LG (webOS)، منفصل تماماً عن تطبيق الأندرويد. ريبو مستقل. المشاهدة بس (من غير تحميل/تسجيل) + كود التفعيل Pro.
+
+## الهيكل
+- `app/appinfo.json` — بيانات التطبيق (id: com.scplayer.tv، type web، 1920x1080، disableBackHistoryAPI عشان زرار Back يوصل للتطبيق).
+- `app/index.html`, `app/css/app.css`
+- `app/js/config.js` — إعدادات (REQUIRE_ACTIVATION=false: المشاهدة مجانية؛ ACTIVATIONS_URL = نفس activations.txt بتاع ريبو الأندرويد).
+- `app/js/i18n.js` — عربي/إنجليزي (يتغيّر من الإعدادات).
+- `app/js/data.js` — تخزين القوايم (localStorage)، Xtream API، M3U parser، Library (كاش في الذاكرة).
+- `app/js/premium.js` — كود الجهاز شكل MAC (من LGUDID لو متاح، وإلا كود ثابت متخزّن) + قراءة activations.txt (CODE أو CODE,yyyy-MM-dd) + كاش.
+- `app/js/nav.js` — تنقّل بالأسهم (اتجاهي حسب مكان العناصر) + OK + Back (461) + الماوس (Magic Remote).
+- `app/js/app.js` — الشاشات: splash، إضافة قائمة (Xtream / M3U)، القوايم، الرئيسية، التصفّح (تصنيفات + بحث + تحميل تدريجي)، المسلسل (مواسم/حلقات)، المشغّل، Pro، الإعدادات.
+- `app/icon.png` (80), `app/largeIcon.png` (130).
+
+## المشغّل
+`<video>` الأصلي بتاع webOS (HLS شغّال أصلاً). البث المباشر: Xtream بيطلب `.m3u8`. أسهم أعلى/أسفل أو CH+/CH- = تغيير القناة، OK = إيقاف/تشغيل، يمين/يسار = ±10 ثواني للأفلام، Back = خروج.
+
+## البناء (GitHub Actions)
+`.github/workflows/build.yml` (بتعمله إنت يدوي من المتصفح): بيفك update.zip، يثبّت `@webos-tools/cli`، `ares-package app --no-minify`، ويرفع الـ IPK كـ Artifact وفي Release اسمه latest. الإصدار = 1.0.<run_number>.
+
+## اتجرّب إيه
+اتجرّب في Chromium بمقاس 1920x1080 ببيانات Xtream وهمية: الإضافة، الرئيسية (عربي/إنجليزي)، تصفّح الأفلام (2000 عنصر، تحميل تدريجي)، المسلسلات، التنقل بالأسهم، التفعيل (قائمة وهمية). مش متجرّب على شاشة LG حقيقية، ولا بناء الـ IPK.
+
+## لسه (المرحلة 2)
+- EPG ودليل البرامج، مفضلة، آخر مشاهدة/استكمال، كاش للقوايم (IndexedDB).
+- التأكد من تشغيل الصيغ على شاشة حقيقية (TS/MKV)، وhls.js كاحتياطي.
+- النشر على LG Content Store (حساب مطوّر + مراجعة) أو التثبيت بـ Developer Mode.
+- تحذير: Chromium القديم في webOS 4 مش بيدعم بعض الـ CSS؛ مستهدف webOS 5+ (2020 وأحدث).
+
+## 2026-11-29 — LG submission prep
+- Added on-screen playback controls (prev, -10s, play/pause, +10s, next).
+- Stored playlist credentials (pass/url) are now encoded; old data migrates on boot.
+- Added PRIVACY.md and LG-Submission-Pack (description, UX scenario PDF, self-checklist draft, screenshots).
+- NOT verified on a real TV or in a real ares-package build.
+
+## 2026-12-02 — Removed all activation/Pro from the LG build (no outside-store activation). No Pro badge, screen, or activation network call.
