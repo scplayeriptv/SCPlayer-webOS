@@ -194,53 +194,67 @@ Screens.playlists = function () {
   return wrap;
 };
 
-/* ===== الرئيسية ===== */
+/* ===== الرئيسية: نسخة من شكل تطبيق الأندرويد (Cinematic Hub) ===== */
 Screens.home = function () {
   var pl = Store.active();
   if (!pl) { setTimeout(function () { go('add', { type: 'xtream' }, true); }, 0); return h('div'); }
+  var C = Theme.hub();
   var wrap = h('div', 'screen home');
-  var top = h('div', 'topbar');
+
+  /* الهيدر: لوجو + الاسم بتدرّج ذهبي + كبسولة (انتهاء الاشتراك | اسم القائمة) + ساعة وتاريخ */
+  var hdr = h('div', 'hdr');
   var brand = h('div', 'brandrow', [logoImg(false), h('div', 'brand', 'SC Player')]);
-  var left = h('div', 'row', [brand]);
-  var info = h('div', 'pill');
-  var plName = h('span', 'plname', pl.name);
-  var exp = h('span', 'exp', '');
-  info.appendChild(plName); info.appendChild(exp);
-  var clock = h('div', 'clock');
-  function tick() { var d = new Date(); clock.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
-  tick(); var iv = setInterval(tick, 10000);
+  var exp = h('div', 'exppill hidden');
+  var pill = h('div', 'gpill', [exp, h('div', 'vdiv'), h('div', 'plname', pl.name)]);
+  var ctime = h('div', 'ctime', ''), cdate = h('div', 'cdate', '');
+  hdr.appendChild(brand); hdr.appendChild(pill); hdr.appendChild(h('div', 'clockbox', [ctime, cdate]));
+
+  function tick() {
+    var d = new Date();
+    ctime.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    cdate.textContent = d.toLocaleDateString(LANG === 'ar' ? 'ar-EG' : 'en-GB',
+      { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  tick();
+  var iv = setInterval(tick, 10000);
   App.cleanup = function () { clearInterval(iv); };
-  top.appendChild(left); top.appendChild(info); top.appendChild(clock);
-  wrap.appendChild(top);
 
+  /* اللوحات: Live كبيرة، جنبها أفلام ومسلسلات، وتحتهم صف مربعات صغيرة */
+  var body = h('div', 'hbody');
+  var live = UI.hub({ label: t('live'), icon: 'live', c: C.live, tag: 'LIVE', first: true,
+    onOk: function () { go('browse', { kind: 'live' }); } });
+  var movies = UI.hub({ label: t('movies'), icon: 'movies', c: C.movies,
+    onOk: function () { go('browse', { kind: 'movies' }); } });
+  var series = UI.hub({ label: t('series'), icon: 'series', c: C.series,
+    onOk: function () { go('browse', { kind: 'series' }); } });
+  var row = h('div', 'hrow', [movies, series]);
+  var mrow = h('div', 'mrow', [
+    UI.mini({ label: t('reload'), icon: 'reload', c: C.mini,
+      onOk: function () { Library.clear(pl.id); toast(t('reload')); } }),
+    UI.mini({ label: t('change_list'), icon: 'list', c: C.mini,
+      onOk: function () { go('playlists'); } }),
+    UI.mini({ label: t('settings'), icon: 'settings', c: C.mini,
+      onOk: function () { go('settings'); } }),
+    UI.mini({ label: t('exit'), icon: 'exit', c: C.exit, onOk: exitApp })
+  ]);
+  body.appendChild(live);
+  body.appendChild(h('div', 'hcol', [row, mrow]));
+  wrap.appendChild(hdr);
+  wrap.appendChild(body);
+
+  /* انتهاء الاشتراك (لو القائمة Xtream) والعدّادات: بيتملوا في الخلفية من غير ما يعطّلوا الشاشة */
   if (pl.type === 'xtream') {
-    Xtream.auth(pl).then(function (r) {
-      var e = r && r.user_info && r.user_info.exp_date;
-      exp.textContent = t('expires') + ': ' + (e && e !== 'null' ? new Date(parseInt(e, 10) * 1000).toLocaleDateString() : t('unlimited'));
-    }, function () {});
+    Xtream.auth(pl).then(function (r) { UI.fillExpiry(exp, r && r.user_info); }, function () {});
   }
-
-  var tiles = h('div', 'tiles');
-  function tile(cls, icon, label, fn, first) {
-    var b = btn('', 'tile ' + cls, fn);
-    if (first) b.setAttribute('data-first', '1');
-    b.appendChild(h('div', 'ticon', icon));
-    b.appendChild(h('div', 'tlabel', label));
-    return b;
-  }
-  tiles.appendChild(tile('t-live', '▶', t('live'), function () { go('browse', { kind: 'live' }); }, true));
-  var mid = h('div', 'midcol');
-  var row1 = h('div', 'row2');
-  row1.appendChild(tile('t-mov', '🎬', t('movies'), function () { go('browse', { kind: 'movies' }); }));
-  row1.appendChild(tile('t-ser', '📺', t('series'), function () { go('browse', { kind: 'series' }); }));
-  var row2 = h('div', 'row2 small');
-  row2.appendChild(tile('t-mini', '☰', t('change_list'), function () { go('playlists'); }));
-  row2.appendChild(tile('t-mini', '⟳', t('reload'), function () { Library.clear(pl.id); toast(t('reload')); }));
-  row2.appendChild(tile('t-mini', '⚙', t('settings'), function () { go('settings'); }));
-  row2.appendChild(tile('t-mini', '⏻', t('exit'), exitApp));
-  mid.appendChild(row1); mid.appendChild(row2);
-  tiles.appendChild(mid);
-  wrap.appendChild(tiles);
+  setTimeout(function () {
+    var pairs = [['live', live], ['movies', movies], ['series', series]];
+    pairs.forEach(function (pair) {
+      Library.get(pl, pair[0]).then(function (l) {
+        var c = pair[1].querySelector('.cnt');
+        if (c && l) c.textContent = l.length;
+      }, function () {});
+    });
+  }, 600);
   return wrap;
 };
 
@@ -691,6 +705,8 @@ function loadAppVersion() {
 
 /* ===== التشغيل ===== */
 (function boot() {
+  Theme.load();
+  Theme.apply();
   loadAppVersion();
   Nav.init();
   go('splash', {}, true);
