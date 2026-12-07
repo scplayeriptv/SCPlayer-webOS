@@ -1,0 +1,171 @@
+/* ===== SC Player · نظام التصميم (Design tokens) =====
+   الألوان مأخوذة من تطبيق الأندرويد: app/src/main/java/com/sc/player/ui/theme/Theme.kt
+   القيم بتتغيّر من js/theme.js حسب الثيم المختار. */
+
+:root{
+  --bg:#000000; --panel:#0C0C0C;
+  --primary:#E11D2E; --light:#FF6B6B;
+  --grad1:#B91C1C; --grad2:#EF4444; --glow:#7F1D1D;
+  --text:#F3EFFF; --muted:#B4A9D6;
+  --glass:rgba(255,255,255,.07); --line:rgba(255,255,255,.16);
+  --primary-a35:rgba(225,29,46,.35);
+  --primary-a14:rgba(225,29,46,.14);
+  --primary-a50:rgba(225,29,46,.50);
+  --glow-a25:rgba(127,29,29,.25);
+}
+
+/* خلفية الشاشة: لون الثيم + هالتين (زي ScreenBackground في الأندرويد) */
+html, body { background: var(--bg); }
+body::before{
+  content:''; position:fixed; top:0; right:0; bottom:0; left:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(58% 42% at 88% 0%, var(--primary-a35), rgba(0,0,0,0) 70%),
+    radial-gradient(52% 42% at 0% 100%, var(--glow-a25), rgba(0,0,0,0) 70%);
+}
+body[data-bg="waves"]::after{
+  content:''; position:fixed; left:0; right:0; bottom:0; height:40%; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(130% 100% at 50% 135%, var(--primary-a50), rgba(59,0,4,.22) 52%, rgba(0,0,0,0) 76%),
+    radial-gradient(90% 70% at 20% 120%, var(--primary-a14), rgba(0,0,0,0) 70%);
+}
+#app, .screen { position:relative; z-index:1; }
+
+/* ===== الهيدر ===== */
+.hdr{
+  display:flex; align-items:center; justify-content:space-between;
+  height:128px; padding:22px 56px 0;
+}
+.hdr .brandrow{ display:flex; align-items:center; }
+.hdr .logoimg{ width:56px; height:56px; border-radius:14px; }
+.hdr .brand{ margin:0 18px; font-size:52px; letter-spacing:-.5px; }
+
+.gpill{
+  display:flex; align-items:center; height:64px; padding:0 26px;
+  border-radius:32px; background:var(--glass); border:1px solid var(--line);
+}
+.gpill .vdiv{ width:1px; height:34px; background:rgba(255,255,255,.20); margin:0 22px; }
+.gpill .plname{
+  font-size:22px; color:var(--muted); max-width:360px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.exppill{ display:flex; align-items:center; }
+.exppill .ico{ width:28px; height:28px; color:var(--light); margin-inline-end:12px; }
+.exppill .exlbl{ font-size:18px; color:var(--muted); margin-inline-end:10px; }
+.exppill .exval{ font-size:24px; font-weight:700; color:var(--text); }
+.exppill .exdays{ font-size:20px; font-weight:800; margin-inline-start:12px; }
+
+.clockbox{ text-align:end; }
+.ctime{ font-size:56px; font-weight:900; line-height:1; letter-spacing:-1px; color:var(--text); }
+.cdate{ font-size:20px; color:var(--muted); margin-top:8px; }
+
+/* ===== جسم الرئيسية ===== */
+.hbody{
+  display:flex; height:calc(1080px - 128px);
+  padding:26px 56px 46px;
+}
+.hbody > * + *{ margin-inline-start:36px; }
+.hcol{ flex:1.7; display:flex; flex-direction:column; }
+.hcol > * + *{ margin-top:36px; }
+.hrow{ flex:1.3; display:flex; }
+.hrow > * + *{ margin-inline-start:36px; }
+.mrow{ flex:1; display:flex; }
+.mrow > * + *{ margin-inline-start:24px; }
+
+/* ===== لوحة كبيرة (Hub) ===== */
+.hub{
+  position:relative; flex:1; border-radius:52px; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  padding:40px 44px; text-align:start; cursor:pointer;
+  background:linear-gradient(158deg, var(--h1) -8%, var(--h2) 46%, #070B18 100%);
+  box-shadow:0 18px 54px rgba(0,0,0,.45);
+  transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.hub.focusable{ border:2px solid rgba(255,255,255,.10); }
+.hub.focusable:focus{
+  transform:scale(1.03); border-color:#fff; outline:none;
+  box-shadow:0 26px 90px rgba(0,0,0,.65), 0 0 0 4px rgba(255,255,255,.10);
+  z-index:4;
+}
+.hub .orb{
+  position:absolute; left:-25%; top:-30%; width:110%; height:120%; pointer-events:none;
+  background:radial-gradient(circle at 30% 32%, var(--h1), rgba(0,0,0,0) 62%);
+  opacity:.55; animation:huborb 9s ease-in-out infinite alternate;
+}
+@keyframes huborb{ from{transform:translate(-3%,-2%) scale(1)} to{transform:translate(5%,4%) scale(1.14)} }
+.hub .gloss{
+  position:absolute; left:0; right:0; top:0; height:42%; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,0));
+}
+.hub .mark{
+  position:absolute; right:-8%; bottom:-18%; width:66%; height:74%;
+  color:#fff; opacity:.10; pointer-events:none; transform:rotate(-14deg);
+}
+[dir=rtl] .hub .mark{ right:auto; left:-8%; transform:rotate(14deg); }
+.hub .med{
+  position:absolute; top:38px; left:40px; width:112px; height:112px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(158deg, var(--h1), var(--h2));
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:0 14px 44px rgba(0,0,0,.45), 0 0 40px var(--h1);
+}
+[dir=rtl] .hub .med{ left:auto; right:40px; }
+.hub .med .ico{ width:56px; height:56px; color:#fff; }
+.hub .cnt{
+  position:absolute; top:44px; right:46px; font-size:52px; font-weight:900;
+  color:#fff; line-height:1; text-shadow:0 0 26px var(--h1), 0 4px 10px rgba(0,0,0,.5);
+}
+[dir=rtl] .hub .cnt{ right:auto; left:46px; }
+.hub .tag{
+  position:absolute; top:104px; right:46px; display:flex; align-items:center;
+  height:34px; padding:0 14px; border-radius:10px; background:rgba(239,68,68,.92);
+}
+[dir=rtl] .hub .tag{ right:auto; left:46px; }
+.hub .tag .dot{
+  width:9px; height:9px; border-radius:50%; background:#fff; margin-inline-end:8px;
+  animation:dotpulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes dotpulse{ from{opacity:.35} to{opacity:1} }
+.hub .tag span{ font-size:15px; font-weight:800; color:#fff; letter-spacing:1.5px; }
+.hub .hlabel{
+  font-size:56px; font-weight:900; color:#fff; line-height:1.1;
+  text-shadow:0 4px 14px rgba(0,0,0,.65);
+}
+.hub .hbar{
+  width:46px; height:6px; border-radius:3px; margin-top:16px;
+  background:linear-gradient(90deg, var(--h1), #fff);
+  transition:width .18s ease;
+}
+.hub.focusable:focus .hbar{ width:130px; }
+.hub .arrow{
+  position:absolute; bottom:44px; right:44px; width:56px; height:56px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.40);
+  font-size:30px; color:#fff; line-height:1;
+}
+[dir=rtl] .hub .arrow{ right:auto; left:44px; }
+.hub.focusable:focus .arrow{ background:rgba(255,255,255,.30); }
+
+/* ===== مربع صغير (Mini tile) ===== */
+.mtile{
+  position:relative; flex:1; border-radius:34px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:linear-gradient(158deg, var(--h1) -10%, var(--h2) 60%, #0B1020 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 10px 0 rgba(0,0,0,.45), 0 18px 40px rgba(0,0,0,.40);
+  transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.mtile.focusable{ border:2px solid rgba(255,255,255,.10); }
+.mtile.focusable:focus{
+  transform:scale(1.06); border-color:#fff; outline:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 10px 0 rgba(0,0,0,.45), 0 26px 60px rgba(0,0,0,.6), 0 0 0 4px rgba(255,255,255,.10);
+  z-index:4;
+}
+.mtile .med2{
+  width:72px; height:72px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(180deg, rgba(255,255,255,.30), rgba(255,255,255,.10));
+  border:1px solid rgba(255,255,255,.38);
+}
+.mtile .med2 .ico{ width:38px; height:38px; color:#fff; }
+.mtile .mlabel{
+  margin-top:16px; font-size:22px; font-weight:800; color:#fff; text-align:center;
+  line-height:1.25; padding:0 8px; text-shadow:0 3px 8px rgba(0,0,0,.5);
+}
