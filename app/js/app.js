@@ -47,7 +47,7 @@ function go(name, params, replace) {
 function goBack() {
   var prev = App.stack.pop();
   if (prev) { App.cur = prev; renderScreen(); }
-  else if (App.cur && App.cur.name === 'home') exitApp();
+  else exitApp(); // رجوع من أول شاشة = الخروج لشاشة LG الرئيسية
 }
 function renderScreen() {
   if (App.cleanup) { try { App.cleanup(); } catch (e) {} App.cleanup = null; }
@@ -85,21 +85,33 @@ Screens.add = function (p) {
     var i = h('input', 'focusable field');
     i.type = pw ? 'password' : 'text'; i.placeholder = ph; i.value = val || '';
     i.setAttribute('autocomplete', 'off'); i.setAttribute('autocorrect', 'off'); i.setAttribute('autocapitalize', 'off');
-    i.dir = 'ltr';
+    i.dir = 'ltr'; i.readOnly = true;
     box.appendChild(i); return i;
   }
   var name = field(t('name'), '');
   var server, user, pass, url;
   if (type === 'xtream') { server = field(t('server'), ''); user = field(t('user'), ''); pass = field(t('pass'), '', true); }
   else url = field(t('m3u_url'), '');
+  // لو فيه خانة فاضية: نروح لأول واحدة ونفتح كيبوردها
+  function missing(list) {
+    for (var q = 0; q < list.length; q++) {
+      if (!list[q].value.trim()) {
+        toast(t('fill_all'));
+        Nav.focus(list[q]);
+        setTimeout(function (el) { return function () { Nav.edit(el); }; }(list[q]), 80);
+        return true;
+      }
+    }
+    return false;
+  }
   var actions = h('div', 'row');
   var save = btn(t('save'), 'primary', function () {
     var pl;
     if (type === 'xtream') {
-      if (!name.value.trim() || !server.value.trim() || !user.value.trim() || !pass.value.trim()) { toast(t('fill_all')); return; }
+      if (missing([name, server, user, pass])) return;
       pl = { type: 'xtream', name: name.value.trim(), server: normServer(server.value), user: user.value.trim(), pass: pass.value.trim() };
     } else {
-      if (!name.value.trim() || !url.value.trim()) { toast(t('fill_all')); return; }
+      if (missing([name, url])) return;
       pl = { type: 'm3u', name: name.value.trim(), url: url.value.trim() };
     }
     showLoading(t('connecting'));
@@ -110,6 +122,11 @@ Screens.add = function (p) {
   });
   actions.appendChild(save);
   if (!first) actions.appendChild(btn(t('cancel'), '', goBack));
+  else {
+    // أول تشغيل من غير قائمة: لازم يبقى فيه إعدادات وخروج
+    actions.appendChild(btn(t('settings'), '', function () { go('settings'); }));
+    actions.appendChild(btn(t('exit'), '', exitApp));
+  }
   box.appendChild(actions);
   wrap.appendChild(box);
   return wrap;

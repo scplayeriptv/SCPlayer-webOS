@@ -40,8 +40,29 @@ var Nav = {
       p = p.parentNode;
     }
   },
-  move: function (dir) {
-    var cur = document.activeElement;
+  editing: false,
+  _switching: false,
+  /* خانات الإدخال بتبقى readOnly وهي متحدّدة (بدون كيبورد)، وOK بيفتح كيبورد webOS */
+  edit: function (inp) {
+    if (!inp) return;
+    Nav._switching = true;
+    inp.readOnly = false; Nav.editing = true;
+    inp.blur();
+    setTimeout(function () {
+      inp.focus();
+      try { var n = inp.value.length; inp.setSelectionRange(n, n); } catch (e) {}
+      Nav._switching = false;
+    }, 40);
+  },
+  endEdit: function (inp, advance) {
+    Nav._switching = true;
+    Nav.editing = false; inp.readOnly = true;
+    inp.blur(); inp.focus();
+    Nav._switching = false;
+    if (advance) Nav.move('down');
+  },
+  move: function (dir) { Nav.moveFrom(document.activeElement, dir); },
+  moveFrom: function (cur, dir) {
     var items = Nav.items();
     if (!cur || !cur.classList || !cur.classList.contains('focusable') || items.indexOf(cur) < 0) { Nav.focusFirst(); return; }
     var r = cur.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
@@ -56,7 +77,10 @@ var Nav = {
         : q.top >= r.bottom - r.height * 0.5 - 1 && dy > 0;
       if (!ok) continue;
       var prim = horiz ? Math.abs(dx) : Math.abs(dy), sec = horiz ? Math.abs(dy) : Math.abs(dx);
-      var sc = prim + sec * 3;
+      // المسافة الجانبية = صفر لو العنصرين متداخلين في المحور التاني (خانات عريضة)
+      var gap = horiz ? Math.max(0, Math.max(q.top - r.bottom, r.top - q.bottom)) : Math.max(0, Math.max(q.left - r.right, r.left - q.right));
+      var edge = horiz ? Math.abs(q.top - r.top) : Math.abs(q.left - r.left);
+      var sc = prim + gap * 3 + (edge + sec) * 0.15;
       if (sc < bs) { bs = sc; best = el; }
     }
     if (best) Nav.focus(best);
@@ -65,10 +89,11 @@ var Nav = {
     document.addEventListener('keydown', function (e) {
       var k = e.keyCode, a = document.activeElement, typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
       if (Nav.onExtraKey && Nav.onExtraKey(e) === true) { e.preventDefault(); return; }
-      if (typing) {
-        if (k === Nav.KEY.UP || k === Nav.KEY.DOWN) { e.preventDefault(); a.blur(); Nav.move(k === Nav.KEY.UP ? 'up' : 'down'); }
-        else if (k === Nav.KEY.ENTER) { e.preventDefault(); a.blur(); }
-        else if (k === Nav.KEY.BACK || k === Nav.KEY.ESC) { e.preventDefault(); a.blur(); }
+      if (typing && !a.readOnly) {
+        // وضع الكتابة (كيبورد webOS مفتوح)
+        if (k === Nav.KEY.ENTER) { e.preventDefault(); Nav.endEdit(a, true); }
+        else if (k === Nav.KEY.BACK || k === Nav.KEY.ESC) { e.preventDefault(); Nav.endEdit(a, false); }
+        else if (k === Nav.KEY.UP || k === Nav.KEY.DOWN) { e.preventDefault(); Nav.endEdit(a, false); Nav.move(k === Nav.KEY.UP ? 'up' : 'down'); }
         return;
       }
       if (k === Nav.KEY.LEFT) { e.preventDefault(); Nav.move('left'); }
@@ -78,7 +103,7 @@ var Nav = {
       else if (k === Nav.KEY.ENTER) {
         if (a && a.classList && a.classList.contains('focusable')) {
           e.preventDefault();
-          if (a.tagName === 'INPUT') a.focus(); else a.click();
+          if (a.tagName === 'INPUT') Nav.edit(a); else a.click();
         }
       } else if (k === Nav.KEY.BACK || k === Nav.KEY.ESC || k === Nav.KEY.BACKSPACE) {
         e.preventDefault();
@@ -88,9 +113,19 @@ var Nav = {
     // المؤشر (Magic Remote): الفوكس يتبع الماوس
     document.addEventListener('mouseover', function (e) {
       var el = e.target; while (el && el !== document.body) {
-        if (el.classList && el.classList.contains('focusable')) { if (el !== document.activeElement && el.tagName !== 'INPUT') el.focus(); return; }
+        if (el.classList && el.classList.contains('focusable')) { if (el !== document.activeElement && !Nav.editing) el.focus(); return; }
         el = el.parentNode;
       }
+    });
+    // لو الكيبورد اتقفل (رجوع من الكيبورد نفسه): نرجّع الخانة readOnly
+    document.addEventListener('blur', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'INPUT' && !t.readOnly && !Nav._switching) { t.readOnly = true; Nav.editing = false; }
+    }, true);
+    // المؤشر: كليك على خانة يفتح الكتابة
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.tagName === 'INPUT' && t.readOnly && t.classList.contains('focusable')) Nav.edit(t);
     });
   }
 };

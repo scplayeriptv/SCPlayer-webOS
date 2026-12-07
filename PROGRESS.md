@@ -36,3 +36,10 @@
 - NOT verified on a real TV or in a real ares-package build.
 
 ## 2026-12-02 — Removed all activation/Pro from the LG build (no outside-store activation). No Pro badge, screen, or activation network call.
+
+## 2026-12-07 — Fixes from LG Cloud Test Lab (stuck on Add playlist)
+- Remote arrows now move through Name/Server/Username/Password/Save in order (nav scoring uses overlap, not centers).
+- Input fields are read-only while focused; OK opens the webOS keyboard; OK/Back/arrows leave edit mode.
+- Failed Save (Xtream and M3U tabs) moves focus to the first empty field and opens its keyboard.
+- First screen without playlists now has Settings and Exit buttons; Back there exits to LG Home.
+- NOT verified on a real TV until GitHub build is green and the Test Lab retest passes.
