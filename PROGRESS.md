@@ -53,3 +53,8 @@
 - New SC logo used in splash, header, and app icons (icon.png, largeIcon.png).
 - Not possible in a webOS web app: custom User-Agent headers (browser forbids it).
 - NOT verified on a real TV until GitHub build is green and tested.
+
+## 2026-12-07 — Stage 2 (LG): mini preview + manual ordering
+- Live screen: mini preview (480x270) of the last channel played this session; no autoplay of any channel before the user plays one; OK on preview opens full screen; auto-retry on error; stops when leaving.
+- "⇅ Sort" in the sidebar: categories by server order / my order / A–Z, manual arrange (OK grabs, up/down moves, OK drops), and manual arrange of favorites. Saved per playlist and per section.
+- NOT verified on a real TV until GitHub build is green and tested.

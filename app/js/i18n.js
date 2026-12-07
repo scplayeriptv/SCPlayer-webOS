@@ -12,7 +12,9 @@ var I18N = {
     pro_active: 'Pro مفعّل. شكراً ليك!', pro_check: 'اتفعّلت — افحص تاني', pro_checking: 'بيتفحص…',
     pro_offline: 'مقدرتش أوصل لسيرفر التفعيل. اتأكد من النت.', pro_locked: 'مقفول — دوس للتفعيل', pro_on: 'مفعّل',
     playlists: 'القوايم', fill_all: 'املا كل الحقول', connecting: 'بيتصل بالسيرفر…', expires: 'ينتهي في',
-    unlimited: 'غير محدود', retrying: 'إعادة محاولة', cancel_hint: 'دوس رجوع للإلغاء', fav: '★ المفضلة', fav_hint: 'الزر الأصفر = إضافة/حذف من المفضلة',
+    unlimited: 'غير محدود', retrying: 'إعادة محاولة', sort: 'ترتيب', sort_server: 'ترتيب السيرفر', sort_mine: 'ترتيبي أنا', sort_az: 'أ – ي',
+    sort_arrange_cats: 'رتّب التصنيفات بإيدي', sort_arrange_favs: 'رتّب المفضلة بإيدي', done: 'تم', close: 'إغلاق',
+    reorder_hint: 'دوس OK على عنصر وحرّكه بالأسهم فوق/تحت، ودوس OK تاني عشان تسيبه', cancel_hint: 'دوس رجوع للإلغاء', fav: '★ المفضلة', fav_hint: 'الزر الأصفر = إضافة/حذف من المفضلة',
     fav_added: 'اتضافت للمفضلة', fav_removed: 'اتشالت من المفضلة', reconnecting: 'بيعيد الاتصال…', secs: 'ث',
     st_live: 'بيحمّل القنوات…', st_movies: 'بيحمّل الأفلام…', st_series: 'بيحمّل المسلسلات…', st_playlist: 'بيحمّل القائمة…', st_parse: 'بيجهّز القنوات…',
     st_auth: 'بيتأكد من الحساب…', st_alt: 'بيجرّب طريقة تانية…', welcome_hint: 'استخدم الأسهم و OK للتنقل'
@@ -29,7 +31,9 @@ var I18N = {
     pro_active: 'Pro is active. Thank you!', pro_check: "I've been activated — check again", pro_checking: 'Checking…',
     pro_offline: "Couldn't reach the activation server. Check your internet.", pro_locked: 'Locked — select to unlock', pro_on: 'Active',
     playlists: 'Playlists', fill_all: 'Fill in all fields', connecting: 'Connecting…', expires: 'Expires',
-    unlimited: 'Unlimited', retrying: 'Retrying', cancel_hint: 'Press Back to cancel', fav: '★ Favorites', fav_hint: 'Yellow button = add/remove favorite',
+    unlimited: 'Unlimited', retrying: 'Retrying', sort: 'Sort', sort_server: 'Server order', sort_mine: 'My order', sort_az: 'A – Z',
+    sort_arrange_cats: 'Arrange my categories', sort_arrange_favs: 'Arrange my favorites', done: 'Done', close: 'Close',
+    reorder_hint: 'Press OK on an item, move it with up/down, press OK again to drop', cancel_hint: 'Press Back to cancel', fav: '★ Favorites', fav_hint: 'Yellow button = add/remove favorite',
     fav_added: 'Added to favorites', fav_removed: 'Removed from favorites', reconnecting: 'Reconnecting…', secs: 's',
     st_live: 'Loading channels…', st_movies: 'Loading movies…', st_series: 'Loading series…', st_playlist: 'Loading playlist…', st_parse: 'Preparing channels…',
     st_auth: 'Checking account…', st_alt: 'Trying another way…', welcome_hint: 'Use arrows and OK to navigate'
