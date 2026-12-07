@@ -74,6 +74,40 @@ var UI = {
     return b;
   },
 
+
+  /* بوستر 2:3 زي PosterCard في الأندرويد: صورة + تدرّج + عنوان + نجمة مفضلة + شريط تقدّم */
+  poster: function (o) {
+    var b = mk('button', 'focusable pcard');
+    b.onclick = o.onOk || function () {};
+    var img = mk('div', 'pimg');
+    if (o.item.logo) {
+      var im = document.createElement('img');
+      im.src = o.item.logo;
+      im.onerror = function () { if (im.parentNode) im.parentNode.removeChild(im); img.appendChild(mk('div', 'pfall', initials(o.item.name))); };
+      img.appendChild(im);
+    } else img.appendChild(mk('div', 'pfall', initials(o.item.name)));
+    b.appendChild(img);
+    b.appendChild(mk('div', 'pgrad'));
+    b.appendChild(mk('div', 'ptitle', o.item.name));
+    if (o.fav) b.appendChild(mk('div', 'pstar', '\u2605'));
+    if (o.progress && o.progress > 0.01) {
+      var bar = mk('div', 'pbar'), f = mk('div', 'pfill');
+      f.style.width = Math.min(100, Math.round(o.progress * 100)) + '%';
+      bar.appendChild(f); b.appendChild(bar);
+    }
+    return b;
+  },
+
+  /* صف تصنيف بالعدّاد (زي CategoryRow في الأندرويد) */
+  crow: function (o) {
+    var b = mk('button', 'focusable crow' + (o.selected ? ' on' : ''));
+    b.onclick = o.onOk || function () {};
+    b.appendChild(mk('div', 'cbar'));
+    b.appendChild(mk('div', 'clabel', o.label));
+    if (o.count !== undefined && o.count !== null) b.appendChild(mk('div', 'ccount', String(o.count)));
+    return b;
+  },
+
   /* كبسولة انتهاء الاشتراك: بتتملي بعد ما يرد السيرفر (زي ExpiryPill في الأندرويد) */
   fillExpiry: function (el, userInfo) {
     if (!el) return;
