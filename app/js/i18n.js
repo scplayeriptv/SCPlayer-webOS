@@ -17,7 +17,8 @@ var I18N = {
     reorder_hint: 'دوس OK على عنصر وحرّكه بالأسهم فوق/تحت، ودوس OK تاني عشان تسيبه', cancel_hint: 'دوس رجوع للإلغاء', fav: '★ المفضلة', fav_hint: 'الزر الأصفر = إضافة/حذف من المفضلة',
     fav_added: 'اتضافت للمفضلة', fav_removed: 'اتشالت من المفضلة', reconnecting: 'بيعيد الاتصال…', secs: 'ث',
     st_live: 'بيحمّل القنوات…', st_movies: 'بيحمّل الأفلام…', st_series: 'بيحمّل المسلسلات…', st_playlist: 'بيحمّل القائمة…', st_parse: 'بيجهّز القنوات…',
-    st_auth: 'بيتأكد من الحساب…', st_alt: 'بيجرّب طريقة تانية…', welcome_hint: 'استخدم الأسهم و OK للتنقل'
+    st_auth: 'بيتأكد من الحساب…', st_alt: 'بيجرّب طريقة تانية…', welcome_hint: 'استخدم الأسهم و OK للتنقل',
+    days_left: 'يوم متبقي', expired: 'منتهي'
   },
   en: {
     app: 'SC Player', live: 'Live TV', movies: 'Movies', series: 'Series', settings: 'Settings',
@@ -36,7 +37,8 @@ var I18N = {
     reorder_hint: 'Press OK on an item, move it with up/down, press OK again to drop', cancel_hint: 'Press Back to cancel', fav: '★ Favorites', fav_hint: 'Yellow button = add/remove favorite',
     fav_added: 'Added to favorites', fav_removed: 'Removed from favorites', reconnecting: 'Reconnecting…', secs: 's',
     st_live: 'Loading channels…', st_movies: 'Loading movies…', st_series: 'Loading series…', st_playlist: 'Loading playlist…', st_parse: 'Preparing channels…',
-    st_auth: 'Checking account…', st_alt: 'Trying another way…', welcome_hint: 'Use arrows and OK to navigate'
+    st_auth: 'Checking account…', st_alt: 'Trying another way…', welcome_hint: 'Use arrows and OK to navigate',
+    days_left: 'days left', expired: 'expired'
   }
 };
 var LANG = (function () {
