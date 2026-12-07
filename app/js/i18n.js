@@ -12,7 +12,10 @@ var I18N = {
     pro_active: 'Pro مفعّل. شكراً ليك!', pro_check: 'اتفعّلت — افحص تاني', pro_checking: 'بيتفحص…',
     pro_offline: 'مقدرتش أوصل لسيرفر التفعيل. اتأكد من النت.', pro_locked: 'مقفول — دوس للتفعيل', pro_on: 'مفعّل',
     playlists: 'القوايم', fill_all: 'املا كل الحقول', connecting: 'بيتصل بالسيرفر…', expires: 'ينتهي في',
-    unlimited: 'غير محدود', welcome_hint: 'استخدم الأسهم و OK للتنقل'
+    unlimited: 'غير محدود', retrying: 'إعادة محاولة', cancel_hint: 'دوس رجوع للإلغاء', fav: '★ المفضلة', fav_hint: 'الزر الأصفر = إضافة/حذف من المفضلة',
+    fav_added: 'اتضافت للمفضلة', fav_removed: 'اتشالت من المفضلة', reconnecting: 'بيعيد الاتصال…', secs: 'ث',
+    st_live: 'بيحمّل القنوات…', st_movies: 'بيحمّل الأفلام…', st_series: 'بيحمّل المسلسلات…', st_playlist: 'بيحمّل القائمة…', st_parse: 'بيجهّز القنوات…',
+    st_auth: 'بيتأكد من الحساب…', st_alt: 'بيجرّب طريقة تانية…', welcome_hint: 'استخدم الأسهم و OK للتنقل'
   },
   en: {
     app: 'SC Player', live: 'Live TV', movies: 'Movies', series: 'Series', settings: 'Settings',
@@ -26,7 +29,10 @@ var I18N = {
     pro_active: 'Pro is active. Thank you!', pro_check: "I've been activated — check again", pro_checking: 'Checking…',
     pro_offline: "Couldn't reach the activation server. Check your internet.", pro_locked: 'Locked — select to unlock', pro_on: 'Active',
     playlists: 'Playlists', fill_all: 'Fill in all fields', connecting: 'Connecting…', expires: 'Expires',
-    unlimited: 'Unlimited', welcome_hint: 'Use arrows and OK to navigate'
+    unlimited: 'Unlimited', retrying: 'Retrying', cancel_hint: 'Press Back to cancel', fav: '★ Favorites', fav_hint: 'Yellow button = add/remove favorite',
+    fav_added: 'Added to favorites', fav_removed: 'Removed from favorites', reconnecting: 'Reconnecting…', secs: 's',
+    st_live: 'Loading channels…', st_movies: 'Loading movies…', st_series: 'Loading series…', st_playlist: 'Loading playlist…', st_parse: 'Preparing channels…',
+    st_auth: 'Checking account…', st_alt: 'Trying another way…', welcome_hint: 'Use arrows and OK to navigate'
   }
 };
 var LANG = (function () {

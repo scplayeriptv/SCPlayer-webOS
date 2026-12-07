@@ -21,19 +21,42 @@ function toast(msg) {
   clearTimeout(toast._t);
   toast._t = setTimeout(function () { t_.classList.add('hidden'); }, 2600);
 }
-function showLoading(msg) {
+var Loader = { iv: null, prevBack: null, prevHandler: null };
+function showLoading(msg, onCancel) {
   var m = document.getElementById('modal');
   m.innerHTML = '';
-  m.appendChild(h('div', 'loading', [h('div', 'spin'), h('div', 'ltxt', msg || t('loading'))]));
+  var txt = h('div', 'ltxt', msg || t('loading'));
+  var sub = h('div', 'lsub', '');
+  var bar = h('div', 'lbar', [h('div', 'lbarfill')]);
+  var cancel = btn(t('cancel'), 'lcancel', function () { doCancel(); });
+  function doCancel() { Net.cancelAll(); hideLoading(); if (onCancel) onCancel(); }
+  m.appendChild(h('div', 'loading', [h('div', 'spin'), txt, sub, bar, cancel, h('div', 'lhint', t('cancel_hint'))]));
   m.classList.remove('hidden');
+  clearInterval(Loader.iv);
+  function upd() {
+    var secs = Math.floor((Date.now() - (Progress.t0 || Date.now())) / 1000);
+    if (Progress.text) txt.textContent = Progress.text;
+    var kb = Progress.bytes / 1024, sz = kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB';
+    sub.textContent = (Progress.bytes > 0 ? sz + ' · ' : '') + secs + ' ' + t('secs') + (Progress.note ? ' · ' + Progress.note : '');
+  }
+  upd(); Loader.iv = setInterval(upd, 500);
+  Loader.prevBack = Nav.onBack; Loader.handler = doCancel; Nav.onBack = doCancel;
+  setTimeout(function () { Nav.focus(cancel); }, 0);
 }
 function hideLoading() {
   var m = document.getElementById('modal');
+  clearInterval(Loader.iv);
+  if (Loader.handler && Nav.onBack === Loader.handler) Nav.onBack = Loader.prevBack || goBack;
+  Loader.handler = null;
   m.classList.add('hidden'); m.innerHTML = '';
 }
 function exitApp() {
   try { if (window.webOS && webOS.platformBack) { webOS.platformBack(); return; } } catch (e) {}
   try { window.close(); } catch (e2) {}
+}
+function logoImg(big) {
+  var i = document.createElement('img'); i.src = 'img/sc_logo.png'; i.className = 'logoimg' + (big ? ' big' : ''); i.alt = 'SC';
+  return i;
 }
 function initials(name) { return (name || '?').replace(/^[^\w؀-ۿ]+/, '').charAt(0).toUpperCase() || '?'; }
 
@@ -65,7 +88,7 @@ var Screens = {};
 
 /* ===== Splash ===== */
 Screens.splash = function () {
-  var d = h('div', 'splash', [h('div', 'logo big', 'SC'), h('div', 'brand', 'SC Player')]);
+  var d = h('div', 'splash', [logoImg(true), h('div', 'brand', 'SC Player')]);
   return d;
 };
 
@@ -114,11 +137,32 @@ Screens.add = function (p) {
       if (missing([name, url])) return;
       pl = { type: 'm3u', name: name.value.trim(), url: url.value.trim() };
     }
-    showLoading(t('connecting'));
-    var test = pl.type === 'xtream' ? Xtream.auth(pl).then(function (r) { if (!r || !r.user_info || r.user_info.auth === 0) throw new Error('auth'); }) : httpGet(pl.url, false, 60000).then(function (txt) { if (txt.indexOf('#EXTM3U') < 0 && txt.indexOf('#EXTINF') < 0) throw new Error('m3u'); });
-    test.then(function () {
-      Store.add(pl); Library.reset(); App.stack = []; go('home', {}, true);
-    }, function () { hideLoading(); toast(t('error_load')); Nav.focusFirst(); });
+    Net.begin(); Progress.set(t('connecting'));
+    showLoading(t('connecting'), function () { Nav.focusFirst(); });
+    function bad(m) { var e = new Error(m); return e; }
+    var test;
+    if (pl.type === 'xtream') {
+      Progress.set(t('st_auth'));
+      test = Xtream.auth(pl).then(function (r) { if (!r || !r.user_info || r.user_info.auth === 0) throw bad('auth'); return pl; }, function (err) {
+        if (err.message === 'cancelled' || err.message === 'auth') throw err;
+        // السيرفر مش بيرد على player_api: نجرّب get.php كرابط M3U
+        Progress.set(t('st_alt'));
+        var u = Xtream.m3uUrl(pl);
+        return httpGet(u, false, 120000, 2).then(function (txt) {
+          if (txt.indexOf('#EXTM3U') < 0 && txt.indexOf('#EXTINF') < 0) throw err;
+          return { type: 'm3u', name: pl.name, url: u };
+        });
+      });
+    } else {
+      Progress.set(t('st_playlist'));
+      test = httpGet(pl.url, false, 120000).then(function (txt) { if (txt.indexOf('#EXTM3U') < 0 && txt.indexOf('#EXTINF') < 0) throw bad('m3u'); return pl; });
+    }
+    test.then(function (final) {
+      Store.add(final); Library.reset(); App.stack = []; go('home', {}, true);
+    }, function (err) {
+      if (err && err.message === 'cancelled') return;
+      hideLoading(); toast(t('error_load')); Nav.focusFirst();
+    });
   });
   actions.appendChild(save);
   if (!first) actions.appendChild(btn(t('cancel'), '', goBack));
@@ -156,7 +200,7 @@ Screens.home = function () {
   if (!pl) { setTimeout(function () { go('add', { type: 'xtream' }, true); }, 0); return h('div'); }
   var wrap = h('div', 'screen home');
   var top = h('div', 'topbar');
-  var brand = h('div', 'brandrow', [h('div', 'logo', 'SC'), h('div', 'brand', 'SC Player')]);
+  var brand = h('div', 'brandrow', [logoImg(false), h('div', 'brand', 'SC Player')]);
   var left = h('div', 'row', [brand]);
   var info = h('div', 'pill');
   var plName = h('span', 'plname', pl.name);
@@ -191,7 +235,7 @@ Screens.home = function () {
   row1.appendChild(tile('t-ser', '📺', t('series'), function () { go('browse', { kind: 'series' }); }));
   var row2 = h('div', 'row2 small');
   row2.appendChild(tile('t-mini', '☰', t('change_list'), function () { go('playlists'); }));
-  row2.appendChild(tile('t-mini', '⟳', t('reload'), function () { Library.reset(); toast(t('reload')); }));
+  row2.appendChild(tile('t-mini', '⟳', t('reload'), function () { Library.clear(pl.id); toast(t('reload')); }));
   row2.appendChild(tile('t-mini', '⚙', t('settings'), function () { go('settings'); }));
   row2.appendChild(tile('t-mini', '⏻', t('exit'), exitApp));
   mid.appendChild(row1); mid.appendChild(row2);
@@ -212,6 +256,11 @@ Screens.browse = function (p) {
   main.appendChild(search); main.appendChild(grid);
   wrap.appendChild(side); wrap.appendChild(main);
 
+  var FAV = '\u0001fav';
+  var favKind = kind === 'live' || kind === 'movies' || kind === 'series' ? kind : null;
+  var favSet = {};
+  function loadFavs() { favSet = {}; Store.favs(pl.id, favKind).forEach(function (i) { favSet[i] = 1; }); }
+  loadFavs();
   var list = [], cats = [], cat = '', q = '', filtered = [], shown = 0;
 
   function card(item, idx) {
@@ -224,6 +273,7 @@ Screens.browse = function (p) {
     } else img.textContent = initials(item.name);
     b.appendChild(img);
     b.appendChild(h('div', 'ctitle', item.name));
+    if (favSet[String(item.id)]) b.classList.add('isfav');
     return b;
   }
   function open(item, idx) {
@@ -238,7 +288,7 @@ Screens.browse = function (p) {
   }
   function refresh() {
     var ql = q.toLowerCase();
-    filtered = list.filter(function (i) { return (!cat || i.cat === cat) && (!ql || i.name.toLowerCase().indexOf(ql) >= 0); });
+    filtered = list.filter(function (i) { return (!cat ? true : cat === FAV ? !!favSet[String(i.id)] : i.cat === cat) && (!ql || i.name.toLowerCase().indexOf(ql) >= 0); });
     grid.innerHTML = ''; grid.scrollTop = 0; shown = 0;
     if (!filtered.length) grid.appendChild(h('div', 'empty', t('empty')));
     more();
@@ -255,21 +305,37 @@ Screens.browse = function (p) {
     var all = btn(t('all'), 'cat on', function () { setCat(''); });
     all.setAttribute('data-first', '1');
     side.appendChild(all);
+    side.appendChild(btn(t('fav'), 'cat fav', function () { setCat(FAV); }));
     cats.forEach(function (c) { side.appendChild(btn(c, 'cat', function () { setCat(c); })); });
   }
   function setCat(c) {
     cat = c;
     var bs = side.children;
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', (i === 0 && !c) || bs[i].textContent === c);
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', (i === 0 && !c) || (c === FAV ? bs[i].classList.contains('fav') : (!bs[i].classList.contains('fav') && bs[i].textContent === c)));
     refresh();
     Nav.focus(grid.firstChild && grid.firstChild.classList && grid.firstChild.classList.contains('focusable') ? grid.firstChild : search);
   }
 
-  showLoading(t('loading'));
+  var hint = h('div', 'favhint', t('fav_hint'));
+  main.appendChild(hint);
+  Nav.onExtraKey = function (e) {
+    if (e.keyCode !== Nav.KEY.YELLOW || !favKind) return false;
+    var a = document.activeElement;
+    var idx = a && a.parentNode === grid ? Array.prototype.indexOf.call(grid.children, a) : -1;
+    var item = idx >= 0 ? filtered[idx] : null;
+    if (!item) return true;
+    var on = Store.toggleFav(pl.id, favKind, item.id);
+    loadFavs(); toast(t(on ? 'fav_added' : 'fav_removed'));
+    if (cat === FAV && !on) { refresh(); Nav.focus(grid.children[Math.min(idx, grid.children.length - 1)] || search); }
+    else a.classList.toggle('isfav', on);
+    return true;
+  };
+  Net.begin(); Progress.set(t('loading'));
+  showLoading(t('loading'), function () { goBack(); });
   Library.get(pl, kind).then(function (l) {
     list = l; cats = Library.categories(l);
     hideLoading(); buildSide(); refresh(); Nav.focusFirst('.cat');
-  }, function () { hideLoading(); toast(t('error_load')); goBack(); });
+  }, function (err) { if (err && err.message === 'cancelled') return; hideLoading(); toast(t('error_load')); goBack(); });
   return wrap;
 };
 
@@ -299,7 +365,8 @@ Screens.series = function (p) {
       grid.appendChild(b);
     });
   }
-  showLoading(t('loading'));
+  Net.begin(); Progress.set(t('loading'));
+  showLoading(t('loading'), function () { goBack(); });
   Xtream.seriesInfo(pl, it.seriesId).then(function (s) {
     seasons = s; hideLoading();
     var keys = Object.keys(s).sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
@@ -308,7 +375,7 @@ Screens.series = function (p) {
       b.setAttribute('data-sn', sn); side.appendChild(b);
     });
     if (keys.length) { showSeason(keys[0]); Nav.focusFirst('.cat'); } else grid.appendChild(h('div', 'empty', t('empty')));
-  }, function () { hideLoading(); toast(t('error_load')); goBack(); });
+  }, function (err) { if (err && err.message === 'cancelled') return; hideLoading(); toast(t('error_load')); goBack(); });
   return wrap;
 };
 
@@ -331,11 +398,20 @@ Screens.player = function (p) {
   var bFf = btn('⏩', 'pbtn', function () { seek(10); });
   var bNext = btn('⏭', 'pbtn', function () { load(idx + 1); });
   bPlay.setAttribute('data-first', '1');
-  [bPrev, bRew, bPlay, bFf, bNext].forEach(function (b) { ctrl.appendChild(b); });
+  var favKind = p.kind === 'live' || p.kind === 'movies' ? p.kind : null, favPl = Store.active();
+  var bFav = btn('☆', 'pbtn', function () { toggleFav(); });
+  function updFav() { var it = list[idx]; bFav.textContent = favKind && favPl && Store.isFav(favPl.id, favKind, it.id) ? '★' : '☆'; }
+  function toggleFav() {
+    if (!favKind || !favPl) return;
+    var on = Store.toggleFav(favPl.id, favKind, list[idx].id); updFav(); toast(t(on ? 'fav_added' : 'fav_removed')); showOv();
+  }
+  [bPrev, bRew, bPlay, bFf, bNext, bFav].forEach(function (b) { ctrl.appendChild(b); });
   if (isLive) { bRew.style.display = 'none'; bFf.style.display = 'none'; }
+  if (!favKind) bFav.style.display = 'none';
   ov.appendChild(ctrl);
   wrap.appendChild(ov);
-  var spin = h('div', 'pspin hidden', [h('div', 'spin')]);
+  var spinTxt = h('div', 'pspintxt', '');
+  var spin = h('div', 'pspin hidden', [h('div', 'spin'), spinTxt]);
   wrap.appendChild(spin);
   var err = h('div', 'perr hidden', [h('div', 'etxt', t('play_error'))]);
   var retry = btn(t('retry'), 'primary', function () { load(idx); });
@@ -357,22 +433,46 @@ Screens.player = function (p) {
     var a = document.activeElement; if (a && a.blur && wrap.contains(a) && err.classList.contains('hidden')) a.blur();
   }
   function fmt(s) { s = Math.floor(s || 0); var m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + pad2(m % 60) : m) + ':' + pad2(s % 60); }
+  var retries = 0, resumeAt = 0, lastProg = Date.now(), lastRecon = 0, reconT;
+  /* إعادة اتصال تلقائية لو القناة وقفت أو حصل خطأ */
+  function reconnect() {
+    clearTimeout(reconT);
+    if (retries >= (isLive ? 6 : 3)) { spin.classList.add('hidden'); err.classList.remove('hidden'); Nav.focus(retry); return false; }
+    retries++; lastRecon = Date.now(); lastProg = Date.now();
+    if (!isLive && v.currentTime > 1) resumeAt = v.currentTime;
+    spinTxt.textContent = t('reconnecting') + ' (' + retries + ')';
+    spin.classList.remove('hidden');
+    var it = list[idx];
+    reconT = setTimeout(function () {
+      v.src = it.url; v.load();
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    }, 1200);
+    return true;
+  }
+  v.addEventListener('loadedmetadata', function () { if (resumeAt && !isLive) { try { v.currentTime = resumeAt; } catch (e) {} resumeAt = 0; } });
+  var wd = setInterval(function () {
+    if (!err.classList.contains('hidden') || v.paused || v.ended) { lastProg = Date.now(); return; }
+    if (Date.now() - lastProg > (isLive ? 12000 : 20000)) reconnect();
+  }, 3000);
   function load(i) {
     idx = (i + list.length) % list.length;
     var it = list[idx];
+    retries = 0; resumeAt = 0; spinTxt.textContent = '';
     err.classList.add('hidden'); spin.classList.remove('hidden');
+    updFav();
     title.textContent = it.name; sub.textContent = isLive ? (it.cat || '') : '';
     fill.style.width = '0';
     v.src = it.url; v.load();
     var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
     showOv();
   }
-  v.addEventListener('playing', function () { spin.classList.add('hidden'); err.classList.add('hidden'); bPlay.textContent = '⏸'; });
+  v.addEventListener('playing', function () { lastProg = Date.now(); spin.classList.add('hidden'); spinTxt.textContent = ''; err.classList.add('hidden'); bPlay.textContent = '⏸'; });
   v.addEventListener('pause', function () { bPlay.textContent = '▶'; });
   v.addEventListener('play', function () { bPlay.textContent = '⏸'; });
   v.addEventListener('waiting', function () { spin.classList.remove('hidden'); });
-  v.addEventListener('error', function () { spin.classList.add('hidden'); err.classList.remove('hidden'); Nav.focus(retry); });
+  v.addEventListener('error', function () { reconnect(); });
   v.addEventListener('timeupdate', function () {
+    lastProg = Date.now(); if (retries && Date.now() - lastRecon > 30000) retries = 0;
     if (isLive || !v.duration) return;
     fill.style.width = (v.currentTime / v.duration * 100) + '%';
     sub.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration);
@@ -390,6 +490,7 @@ Screens.player = function (p) {
     if (k === K.REW) { seek(-10); return true; }
     if (k === K.CHUP) { load(idx + 1); return true; }
     if (k === K.CHDOWN) { load(idx - 1); return true; }
+    if (k === K.YELLOW) { toggleFav(); return true; }
     if (!err.classList.contains('hidden')) {   // حالة الخطأ: أزرار الخطأ بالتنقّل العادي، وتغيير القناة شغّال في البث
       if (isLive && k === K.UP) { load(idx + 1); return true; }
       if (isLive && k === K.DOWN) { load(idx - 1); return true; }
@@ -410,7 +511,7 @@ Screens.player = function (p) {
     if (k === K.LEFT) { if (isLive) showOv(); else seek(-10); return true; }
     return false;
   };
-  App.cleanup = function () { clearTimeout(hideT); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} };
+  App.cleanup = function () { clearTimeout(hideT); clearTimeout(reconT); clearInterval(wd); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} };
   setTimeout(function () { load(idx); }, 0);
   return wrap;
 };
@@ -448,7 +549,7 @@ Screens.settings = function () {
   box.appendChild(btn(t('change_list'), 'wide', function () { go('playlists'); }));
   box.appendChild(btn(t('remove'), 'wide', function () {
     var a = Store.active(); if (!a) return;
-    Store.remove(a.id); Library.reset(); App.stack = [];
+    Store.remove(a.id); Library.clear(a.id); App.stack = [];
     if (Store.active()) go('home', {}, true); else go('add', { type: 'xtream' }, true);
   }));
   box.appendChild(h('div', 'desc dim', t('about') + ': SC Player webOS ' + CONFIG.VERSION));

@@ -43,3 +43,13 @@
 - Failed Save (Xtream and M3U tabs) moves focus to the first empty field and opens its keyboard.
 - First screen without playlists now has Settings and Exit buttons; Back there exits to LG Home.
 - NOT verified on a real TV until GitHub build is green and the Test Lab retest passes.
+
+## 2026-12-07 — Stage 1 toward Android parity (LG)
+- Loading: auto-retry (3 tries) on network/timeout/5xx, cancel (Back or button), progress card (stage, KB, seconds, retry note); Xtream add falls back to get.php M3U if player_api returns non-JSON.
+- Lists cached in IndexedDB (24h); Reload tile clears cache. Entering Live/Movies/Series is instant on second visit.
+- Categories and items follow server category order (e.g. Adult last if server says so).
+- Favorites per playlist for Live/Movies/Series: yellow button in lists/player, ★ button in player, "★ Favorites" category.
+- Player: auto reconnect on stall (12s live / 20s VOD, resumes position) and on error (up to 6 live / 3 VOD).
+- New SC logo used in splash, header, and app icons (icon.png, largeIcon.png).
+- Not possible in a webOS web app: custom User-Agent headers (browser forbids it).
+- NOT verified on a real TV until GitHub build is green and tested.

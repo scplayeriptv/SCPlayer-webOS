@@ -103,3 +103,20 @@ button { cursor: pointer; }
 .pctrl { display: flex; justify-content: center; align-items: center; margin-top: 30px; direction: ltr; }
 .pctrl .pbtn { width: 96px; height: 96px; padding: 0; margin: 0 18px; border-radius: 50%; background: rgba(255,255,255,.14); font-size: 44px; font-weight: 400; color: #fff; display: flex; align-items: center; justify-content: center; }
 .pctrl .pbtn.big { width: 120px; height: 120px; background: rgba(225,29,46,.75); font-size: 54px; }
+
+.logoimg { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; display: block; }
+.logoimg.big { width: 200px; height: 200px; border-radius: 48px; }
+.loading { display: flex; flex-direction: column; align-items: center; min-width: 620px; }
+.lsub { font-size: 24px; color: #b4a9d6; margin-top: 12px; min-height: 30px; direction: ltr; }
+.lbar { width: 520px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; margin: 22px 0; position: relative; }
+.lbarfill { position: absolute; top: 0; height: 100%; width: 35%; border-radius: 6px; background: linear-gradient(90deg, #e11d2e, #7c3aed); animation: lslide 1.3s ease-in-out infinite; }
+@keyframes lslide { 0% { left: -35%; } 100% { left: 100%; } }
+.lcancel { height: 70px; padding: 0 50px; border-radius: 18px; background: rgba(255,255,255,.12); font-size: 28px; font-weight: 700; }
+.lhint { font-size: 20px; color: #8d84ad; margin-top: 14px; }
+.pspintxt { font-size: 28px; margin-top: 16px; text-align: center; color: #fff; }
+.cat.fav { color: #ffc233; }
+.card.isfav::after { content: '★'; position: absolute; top: 8px; inset-inline-end: 12px; font-size: 34px; color: #ffc233; text-shadow: 0 2px 6px #000; }
+.card { position: relative; }
+.favhint { position: absolute; bottom: 14px; inset-inline-start: 24px; font-size: 20px; color: #8d84ad; }
+.pspin { flex-direction: column; align-items: center; }
+.main { position: relative; }

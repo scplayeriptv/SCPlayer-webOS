@@ -1,7 +1,7 @@
 /* تنقّل بالريموت: أسهم (اتجاهي حسب المكان على الشاشة) + OK + رجوع */
 var Nav = {
   KEY: { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, ENTER: 13, BACK: 461, ESC: 27, BACKSPACE: 8,
-         PLAY: 415, PAUSE: 19, STOP: 413, FF: 417, REW: 412, CHUP: 427, CHDOWN: 428 },
+         YELLOW: 405, PLAY: 415, PAUSE: 19, STOP: 413, FF: 417, REW: 412, CHUP: 427, CHDOWN: 428 },
   onBack: null,       // بيتحدّد من الشاشة الحالية
   onExtraKey: null,   // مفاتيح خاصة بالشاشة (مشغّل..)
   root: function () {
