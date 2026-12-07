@@ -218,7 +218,18 @@ var Xtream = {
             url: base + '/series/' + encodeURIComponent(p.user) + '/' + encodeURIComponent(p.pass) + '/' + e.id + '.' + (e.container_extension || 'mp4') };
         });
       });
-      return seasons;
+      var i = d.info || {};
+      return { seasons: seasons, info: { plot: i.plot || '', genre: i.genre || '', cast: i.cast || '',
+        rating: i.rating || '', year: String(i.releaseDate || i.releasedate || '').slice(0, 4), cover: i.cover || '' } };
+    });
+  },
+  /* تفاصيل فيلم (القصة/التقييم/النوع/المدة) — زي MediaHeader في الأندرويد */
+  vodInfo: function (p, id) {
+    return Xtream.api(p, 'get_vod_info', '&vod_id=' + id).then(function (d) {
+      var i = (d && d.info) || {};
+      return { plot: i.plot || i.description || '', genre: i.genre || '', rating: i.rating || '',
+        year: String(i.releasedate || i.release_date || '').slice(0, 4), duration: i.duration || '',
+        cast: i.cast || '', director: i.director || '', backdrop: i.backdrop_path || i.movie_image || '' };
     });
   }
 };
@@ -300,3 +311,16 @@ Store.toggleFav = function (pid, kind, id) {
   Store.set('sc_fav_' + pid + '_' + kind, l);
   return on;
 };
+
+/* ===== سجل المشاهدة: آخر ما اتشغّل + موضع التوقف (بديل UserPrefs.recents/PositionStore في الأندرويد) ===== */
+Store.recents = function (pid, kind) { return Store.get('sc_rec_' + pid + '_' + kind, []); };
+Store.pushRecent = function (pid, kind, id) {
+  if (!pid || id === undefined || id === null) return;
+  var l = Store.recents(pid, kind).filter(function (x) { return String(x) !== String(id); });
+  l.unshift(String(id));
+  if (l.length > 80) l.length = 80;
+  Store.set('sc_rec_' + pid + '_' + kind, l);
+};
+Store.progress = function (id) { return Store.get('sc_pos_' + id, 0) || 0; };
+Store.setProgress = function (id, f) { if (!(f >= 0)) return; Store.set('sc_pos_' + id, Math.round(f * 1000) / 1000); };
+Store.clearProgress = function (id) { try { localStorage.removeItem('sc_pos_' + id); } catch (e) {} };
