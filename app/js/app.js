@@ -296,8 +296,9 @@ Screens.browse = function (p) {
   var main = h('div', 'main');
   var search = h('input', 'focusable field search');
   search.type = 'text'; search.placeholder = t('search'); search.dir = 'auto';
+  var searchRow = h('div', 'searchrow', [search]);
   var grid = h('div', 'grid scroller');
-  main.appendChild(search); main.appendChild(grid);
+  main.appendChild(searchRow); main.appendChild(grid);
   wrap.appendChild(side); wrap.appendChild(main);
 
   var FAV = '\u0001fav';
@@ -429,7 +430,7 @@ Screens.browse = function (p) {
   }
 
   var hint = h('div', 'favhint', t('fav_hint'));
-  main.appendChild(hint);
+  searchRow.appendChild(hint);
   Nav.onExtraKey = function (e) {
     if (e.keyCode !== Nav.KEY.YELLOW || !favKind) return false;
     var a = document.activeElement;
@@ -670,8 +671,27 @@ Screens.settings = function () {
   return wrap;
 };
 
+/* ===== نسخة التطبيق الحقيقية (من appinfo.json، مش رقم مكتوب بالإيد) ===== */
+function loadAppVersion() {
+  try {
+    var x = new XMLHttpRequest();
+    x.open('GET', 'appinfo.json', true);
+    x.onload = function () {
+      try {
+        var a = JSON.parse(x.responseText);
+        if (a && a.version) {
+          CONFIG.VERSION = a.version;
+          if (App.cur && App.cur.name === 'settings') renderScreen();
+        }
+      } catch (e) {}
+    };
+    x.send();
+  } catch (e) {}
+}
+
 /* ===== التشغيل ===== */
 (function boot() {
+  loadAppVersion();
   Nav.init();
   go('splash', {}, true);
   Premium.load();
